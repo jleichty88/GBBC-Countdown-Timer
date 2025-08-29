@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GBBC Service Countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#2e3359;
+    --bg2:#1b2735;
+    --mesh1:rgba(93, 173, 226, .45);
+    --mesh2:rgba(155, 89, 182, .45);
+    --mesh3:rgba(39, 174, 96, .35);
+    --accent:#14BFEA;
+    --text:#ffffff;
+    --muted:#e7e7e7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;}
+  body{
+    font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 600px at 15% 10%, var(--mesh1), transparent 60%),
+      radial-gradient(1000px 700px at 85% 20%, var(--mesh2), transparent 58%),
+      radial-gradient(800px 700px at 50% 85%, var(--mesh3), transparent 55%),
+      linear-gradient(180deg, var(--bg1), var(--bg2)) fixed;
+    background-size: 200% 200%;
+    animation: gradientShift 60s ease infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+  }
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .content{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .heading{
+    font-family:Lexend,sans-serif;
+    font-weight:800;
+    font-size: clamp(3rem, 6vw, 5rem);
+    margin-bottom:0.5em;
+  }
+  .timer{
+    font-size: clamp(4rem, 10vw, 8rem);
+    font-weight:700;
+    letter-spacing:0.05em;
+  }
+  .message{
+    margin-top:1em;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+    max-width:80%;
+  }
+</style>
+</head>
+<body>
+  <div class="content">
+    <div class="heading">Service Starting In</div>
+    <div class="timer" id="countdown"></div>
+    <div class="message" id="message"></div>
+  </div>
+<script>
+function getNextServiceTime(){
+  const now = new Date();
+  const day = now.getDay();
+  const serviceTimes = ["10:30","13:30"];
+  let next = null;
+  for(let t of serviceTimes){
+    const [h,m] = t.split(":").map(Number);
+    const service = new Date(now);
+    service.setHours(h,m,0,0);
+    if(service > now){ next = service; break; }
+  }
+  if(!next){
+    next = new Date(now);
+    next.setDate(now.getDate() + ((7 - day) % 7 || 7));
+    next.setHours(10,30,0,0);
+  }
+  return next;
+}
+
+const messages = [
+  "Welcome! We’re so glad you’re here.",
+  "You belong here at GBBC.",
+  "We’re excited to worship with you!",
+  "God is doing great things today.",
+  "We’re happy to see you this Sunday."
+];
+const preStartMessages = [
+  "Please find your seats and prepare your heart.",
+  "Kindly silence your phone as we get ready to begin.",
+  "Let’s prepare for a great service together."
+];
+
+let lastMessageChange = 0;
+let currentMessage = messages[0];
+
+function updateCountdown(){
+  const now = new Date();
+  const diff = Math.floor((getNextServiceTime() - now) / 1000);
+  const msgEl = document.getElementById('message');
+  let display;
+  if(diff <= 0){
+    display = "00";
+    msgEl.textContent = "Service is starting now!";
+    return;
+  }
+  if(diff < 60){
+    display = diff + 's';
+    if(now - lastMessageChange > 10000){
+      currentMessage = preStartMessages[Math.floor(Math.random()*preStartMessages.length)];
+      lastMessageChange = now;
+    }
+  } else if(diff < 3600){
+    const m = String(Math.floor(diff/60)).padStart(2,'0');
+    const s = String(diff%60).padStart(2,'0');
+    display = `${m}:${s}`;
+    if(now - lastMessageChange > 10000){
+      if(diff < 300) currentMessage = preStartMessages[Math.floor(Math.random()*preStartMessages.length)];
+      else currentMessage = messages[Math.floor(Math.random()*messages.length)];
+      lastMessageChange = now;
+    }
+  } else {
+    const h = Math.floor(diff/3600);
+    const m = String(Math.floor((diff%3600)/60)).padStart(2,'0');
+    const s = String(diff%60).padStart(2,'0');
+    display = `${h}:${m}:${s}`;
+    if(now - lastMessageChange > 10000){
+      currentMessage = messages[Math.floor(Math.random()*messages.length)];
+      lastMessageChange = now;
+    }
+  }
+  document.getElementById('countdown').textContent = display;
+  msgEl.textContent = currentMessage;
+}
+setInterval(updateCountdown,1000);
+updateCountdown();
+</script>
+</body>
+</html>
